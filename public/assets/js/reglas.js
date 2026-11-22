@@ -100,10 +100,28 @@
         return Math.max(0, Math.round((Number(importeTotal) - Number(pago)) * 100) / 100);
     }
 
+    function diferenciaCorte(contado, esperado) {
+        const contadoCentavos = Math.round(Number(contado) * 100);
+        const esperadoCentavos = Math.round(Number(esperado) * 100);
+        if (!Number.isSafeInteger(contadoCentavos) || !Number.isSafeInteger(esperadoCentavos)) {
+            throw new RangeError('Los importes del corte deben ser números válidos.');
+        }
+
+        const diferenciaCentavos = contadoCentavos - esperadoCentavos;
+        return {
+            tipo: diferenciaCentavos > 0
+                ? 'Sobrante'
+                : diferenciaCentavos < 0
+                    ? 'Faltante'
+                    : 'Cuadrado',
+            monto: Math.abs(diferenciaCentavos) / 100
+        };
+    }
+
     const Reglas = {
         limpiarEntero, limpiarDecimal, telefonoValido, correoValido,
         puedePedirHasta, validarCantidad, subtotal, total,
-        puedeAgregar, cambio, faltaPorPagar
+        puedeAgregar, cambio, faltaPorPagar, diferenciaCorte
     };
 
     if (typeof module !== 'undefined' && module.exports) {

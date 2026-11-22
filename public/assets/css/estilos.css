@@ -1365,6 +1365,7 @@ input:disabled+.slider {
     body.pantalla-ticket * {
         visibility: hidden;
     }
+}
 
     /* === HU-8: ALERTAS DE STOCK === */
     .header-alertas-stock {
@@ -1702,6 +1703,18 @@ input:disabled+.slider {
         font-weight: 700;
     }
 
+    .pantalla-corte-impresion .corte-impresion-diferencia-faltante {
+        color: #b91c1c;
+    }
+
+    .pantalla-corte-impresion .corte-impresion-diferencia-sobrante {
+        color: #15803d;
+    }
+
+    .pantalla-corte-impresion .corte-impresion-diferencia-cuadrado {
+        color: #374151;
+    }
+
     .pantalla-corte-impresion .corte-firma {
         justify-content: center !important;
         margin-top: 28px !important;
@@ -1765,6 +1778,7 @@ input:disabled+.slider {
         }
     }
 
+@media print {
     body.pantalla-ticket .ticket-impresion,
     body.pantalla-ticket .ticket-impresion * {
         visibility: visible;

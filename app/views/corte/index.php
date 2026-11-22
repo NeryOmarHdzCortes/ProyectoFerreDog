@@ -17,6 +17,7 @@ $formatearImporte = static function ($importe) {
         </div>
     <?php endif; ?>
 
+    <?php if ($datosCorteDisponible): ?>
     <section class="corte-tarjetas" aria-label="Resumen de ventas del día">
         <?php foreach (['Efectivo', 'Tarjeta', 'Transferencia'] as $metodo): ?>
             <article class="corte-tarjeta">
@@ -47,6 +48,7 @@ $formatearImporte = static function ($importe) {
         <form
             id="formularioCorte"
             data-efectivo-esperado="<?php echo htmlspecialchars(number_format((float) $efectivoEsperado, 2, '.', ''), ENT_QUOTES, 'UTF-8'); ?>"
+            data-imprimir-url="/ProyectoFerredog/public/index.php?c=corte&amp;a=imprimir"
             novalidate
         >
             <label for="efectivoContado" class="form-label">Efectivo contado en caja</label>
@@ -84,4 +86,5 @@ $formatearImporte = static function ($importe) {
         Diferencia = contado − esperado · Positiva: <strong>Sobrante</strong> ·
         Negativa: <strong>Faltante</strong> · Cero: <strong>Cuadrado</strong>
     </p>
+    <?php endif; ?>
 </main>

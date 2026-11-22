@@ -32,9 +32,9 @@ $formatearImporte = static function ($importe) {
         <hr>
         <p><span>Efectivo esperado</span><strong><?php echo $formatearImporte($efectivoEsperado); ?></strong></p>
         <p><span>Efectivo contado</span><strong><?php echo $formatearImporte($efectivoContado); ?></strong></p>
-        <p class="corte-impresion-diferencia">
+        <p class="corte-impresion-diferencia corte-impresion-diferencia-<?php echo strtolower($tipoDiferencia); ?>">
             <span><?php echo htmlspecialchars(strtoupper($tipoDiferencia), ENT_QUOTES, 'UTF-8'); ?></span>
-            <strong><?php echo $formatearImporte($montoDiferencia); ?></strong>
+            <strong><?php echo htmlspecialchars($signoDiferencia, ENT_QUOTES, 'UTF-8'); ?><?php echo $formatearImporte($montoDiferencia); ?></strong>
         </p>
         <hr>
         <p class="corte-firma">Firma: ____________________</p>

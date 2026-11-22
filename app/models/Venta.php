@@ -124,4 +124,41 @@ class Venta {
 
         return $consulta->fetchAll();
     }
+
+    /**
+     * Resume las ventas completadas de hoy por método para un empleado.
+     */
+    public function listarResumenVentasHoyPorMetodo($idEmpleado) {
+        $consulta = $this->pdo->prepare(
+            "SELECT mp.Id_Metodo_Pago, mp.Nombre,
+                    COUNT(v.Id_Ventas) AS Ventas,
+                    COALESCE(SUM(v.Total), 0) AS Total
+             FROM metodo_pago mp
+             LEFT JOIN ventas v ON v.Id_Metodo_Pago = mp.Id_Metodo_Pago
+                  AND v.Fecha = CURDATE()
+                  AND v.Id_Empleado = ?
+                  AND v.Estado = 'Completada'
+             GROUP BY mp.Id_Metodo_Pago, mp.Nombre
+             ORDER BY mp.Id_Metodo_Pago"
+        );
+        $consulta->execute([$idEmpleado]);
+
+        return $consulta->fetchAll();
+    }
+
+    /**
+     * Cuenta y suma por separado las ventas canceladas de hoy del empleado.
+     */
+    public function obtenerResumenVentasCanceladasHoy($idEmpleado) {
+        $consulta = $this->pdo->prepare(
+            "SELECT COUNT(*) AS Ventas, COALESCE(SUM(Total), 0) AS Total
+             FROM ventas
+             WHERE Fecha = CURDATE()
+               AND Id_Empleado = ?
+               AND Estado = 'Cancelada'"
+        );
+        $consulta->execute([$idEmpleado]);
+
+        return $consulta->fetch();
+    }
 }
