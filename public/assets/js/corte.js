@@ -36,8 +36,14 @@ document.addEventListener('DOMContentLoaded', function () {
         enlaceImprimir.hidden = true;
     }
 
-    campoContado.addEventListener('input', function () {
+    function limpiarImporteContado() {
         campoContado.value = window.Reglas.limpiarDecimal(campoContado.value);
+
+        return campoContado.value.trim();
+    }
+
+    campoContado.addEventListener('input', function () {
+        limpiarImporteContado();
         errorContado.hidden = true;
         campoContado.classList.remove('is-invalid');
         limpiarResultado();
@@ -45,7 +51,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     formulario.addEventListener('submit', function (evento) {
         evento.preventDefault();
-        const textoContado = campoContado.value.trim();
+        const textoContado = limpiarImporteContado();
         if (!/^[0-9]+(?:\.[0-9]{1,2})?$/.test(textoContado)) {
             errorContado.hidden = false;
             campoContado.classList.add('is-invalid');

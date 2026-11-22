@@ -88,3 +88,7 @@ $formatearImporte = static function ($importe) {
     </p>
     <?php endif; ?>
 </main>
+<script
+    src="/ProyectoFerredog/public/assets/js/reglas.js?v=<?php echo filemtime(BASE_PATH . '/public/assets/js/reglas.js'); ?>"
+    defer
+></script>
