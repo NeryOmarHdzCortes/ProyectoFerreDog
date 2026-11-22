@@ -317,6 +317,23 @@ document.addEventListener('DOMContentLoaded', function () {
                 tablaProductos.appendChild(fila);
             });
             actualizarTotales();
+
+            const productoResaltar = formulario.dataset.productoResaltar;
+            if (productoResaltar) {
+                const filaResaltada = Array.from(
+                    tablaProductos.querySelectorAll('tr[data-producto-id]')
+                ).find(function (fila) {
+                    return fila.dataset.productoId === productoResaltar;
+                });
+                if (filaResaltada) {
+                    filaResaltada.classList.add('table-warning');
+                    filaResaltada.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    const campoCantidad = filaResaltada.querySelector('[name$="[cantidad]"]');
+                    if (campoCantidad && !campoCantidad.disabled) {
+                        campoCantidad.focus();
+                    }
+                }
+            }
         } catch (error) {
             if (solicitudActual !== numeroSolicitud) {
                 return;

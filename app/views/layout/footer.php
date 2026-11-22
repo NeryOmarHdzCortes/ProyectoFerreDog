@@ -5,5 +5,11 @@
     <?php if (isset($scriptExtra)): ?>
         <script src="/ProyectoFerredog/public/assets/js/<?php echo $scriptExtra; ?>" defer></script>
     <?php endif; ?>
+    <?php if (($_SESSION['Rol'] ?? '') === 'Administrador'): ?>
+        <script
+            src="/ProyectoFerredog/public/assets/js/alertas-boton.js?v=<?php echo filemtime(BASE_PATH . '/public/assets/js/alertas-boton.js'); ?>"
+            defer
+        ></script>
+    <?php endif; ?>
 </body>
 </html>

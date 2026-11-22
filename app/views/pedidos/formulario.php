@@ -29,6 +29,7 @@ $jsonProductosAnteriores = json_encode(
         data-productos-url="/ProyectoFerredog/public/index.php?c=pedido&amp;a=productosProveedor"
         data-productos-anteriores="<?php echo htmlspecialchars($jsonProductosAnteriores ?: '{}', ENT_QUOTES, 'UTF-8'); ?>"
         data-proveedor-anterior="<?php echo $idProveedorSeleccionado; ?>"
+        data-producto-resaltar="<?php echo (int) $productoResaltar; ?>"
         novalidate
     >
         <div class="row g-3 mb-4">

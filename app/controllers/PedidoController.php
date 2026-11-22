@@ -152,6 +152,16 @@ class PedidoController {
     public function nuevo() {
         $proveedores = $this->modeloPedido->listarProveedoresActivos();
         $datosAnteriores = is_array($_SESSION['old'] ?? null) ? $_SESSION['old'] : [];
+        $proveedorSolicitado = $this->obtenerEntero($_GET['proveedor'] ?? null);
+        $productoResaltar = $this->obtenerEntero($_GET['producto'] ?? null);
+        if ($proveedorSolicitado !== null && $proveedorSolicitado > 0
+            && !isset($datosAnteriores['proveedor_id'])
+            && $this->modeloPedido->obtenerProveedorActivo($proveedorSolicitado)) {
+            $datosAnteriores['proveedor_id'] = $proveedorSolicitado;
+        }
+        if ($productoResaltar === null || $productoResaltar <= 0) {
+            $productoResaltar = 0;
+        }
         $productosAnteriores = $datosAnteriores['productos'] ?? [];
         $error = $_SESSION['error'] ?? $_SESSION['mensaje_error'] ?? '';
         unset($_SESSION['old'], $_SESSION['error'], $_SESSION['error_campos'], $_SESSION['mensaje_error']);

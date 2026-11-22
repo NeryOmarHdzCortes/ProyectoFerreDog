@@ -5,7 +5,11 @@
         <?php echo (int) $totalAlertas; ?> alertas
     </p>
 
-    <?php if (empty($alertas)): ?>
+    <?php if ($error !== ''): ?>
+        <div class="alerta-error" role="alert">
+            <?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?>
+        </div>
+    <?php elseif (empty($alertas)): ?>
         <section class="alertas-vacio" role="status">
             <span class="alertas-vacio-icono" aria-hidden="true">✓</span>
             <h2>No hay alertas de stock</h2>

@@ -1427,7 +1427,7 @@ input:disabled+.slider {
         font-weight: 600;
     }
 
-    .pantalla-alertas .alertas-tabla tbody tr {
+    .pantalla-alertas .alertas-tabla tbody tr > * {
         background-color: #fef2f2;
     }
 

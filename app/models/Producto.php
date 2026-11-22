@@ -360,6 +360,24 @@ class Producto {
     }
 
     /**
+     * Lista productos activos cuya existencia está en su stock mínimo o debajo.
+     */
+    public function listarStockBajo() {
+        $sql = "SELECT p.Id_Producto, p.Codigo_Barras, p.Nombre,
+                       COALESCE(i.Existencias, 0) AS Existencias,
+                       p.Stock_Minimo, p.Id_Proveedor, pr.Nombre AS Proveedor
+                FROM productos p
+                LEFT JOIN inventario i ON i.Id_Producto = p.Id_Producto
+                LEFT JOIN proveedor pr ON pr.Id_Proveedor = p.Id_Proveedor
+                WHERE p.Estado = 1
+                  AND COALESCE(i.Existencias, 0) <= p.Stock_Minimo
+                ORDER BY (COALESCE(i.Existencias, 0) - p.Stock_Minimo), p.Nombre";
+        $consulta = $this->pdo->query($sql);
+
+        return $consulta->fetchAll();
+    }
+
+    /**
      * Busca productos disponibles para el módulo de ventas.
      */
     public function buscarParaVenta($busqueda) {
