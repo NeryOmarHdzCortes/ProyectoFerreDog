@@ -1516,6 +1516,255 @@ input:disabled+.slider {
         }
     }
 
+    /* === HU-9: CORTE DE CAJA === */
+    .pantalla-corte .corte-tarjetas {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .pantalla-corte .corte-tarjeta {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 5px;
+        padding: 18px;
+        border-radius: 8px;
+        background-color: white;
+    }
+
+    .pantalla-corte .corte-tarjeta h2 {
+        margin: 0;
+        color: #4b5563;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .pantalla-corte .corte-tarjeta > strong {
+        color: #111827;
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .pantalla-corte .corte-tarjeta > span {
+        color: #6b7280;
+        font-size: 13px;
+    }
+
+    .pantalla-corte .corte-tarjeta-total {
+        border: 2px solid #111827;
+    }
+
+    .pantalla-corte .corte-sin-ventas,
+    .pantalla-corte .corte-canceladas {
+        max-width: 620px;
+        margin-bottom: 16px;
+        padding: 14px 16px;
+        border-radius: 6px;
+        background-color: white;
+        color: #4b5563;
+    }
+
+    .pantalla-corte .corte-calculo {
+        max-width: 620px;
+        padding: 20px;
+        border-radius: 8px;
+        background-color: white;
+    }
+
+    .pantalla-corte .corte-campo-acciones {
+        display: flex;
+        gap: 10px;
+    }
+
+    .pantalla-corte .corte-btn-calcular {
+        flex: 0 0 auto;
+        background-color: #2563eb;
+        color: white;
+    }
+
+    .pantalla-corte .corte-btn-calcular:hover {
+        background-color: #1d4ed8;
+        color: white;
+    }
+
+    .pantalla-corte .corte-error {
+        margin-top: 12px;
+        margin-bottom: 0;
+    }
+
+    .pantalla-corte .corte-resultado {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 16px;
+        padding: 14px 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+    }
+
+    .pantalla-corte .corte-resultado p {
+        flex: 1 1 100%;
+        margin: 0;
+    }
+
+    .pantalla-corte .corte-resultado-faltante {
+        border-color: #fecaca;
+        background-color: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .pantalla-corte .corte-resultado-sobrante {
+        border-color: #bbf7d0;
+        background-color: #f0fdf4;
+        color: #15803d;
+    }
+
+    .pantalla-corte .corte-resultado-cuadrado {
+        border-color: #d1d5db;
+        background-color: #f9fafb;
+        color: #374151;
+    }
+
+    .pantalla-corte .corte-btn-imprimir {
+        background-color: #6b7280;
+        color: white;
+    }
+
+    .pantalla-corte .corte-btn-imprimir:hover {
+        background-color: #4b5563;
+        color: white;
+    }
+
+    .pantalla-corte .corte-nota {
+        max-width: 620px;
+        margin-top: 14px;
+        padding: 12px 14px;
+        border: 1px solid #fde68a;
+        border-radius: 6px;
+        background-color: #fef9c3;
+        color: #854d0e;
+        font-size: 13px;
+    }
+
+    .pantalla-corte-impresion .corte-impresion {
+        width: 100%;
+        max-width: 360px;
+        padding: 24px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background-color: white;
+        color: #111827;
+        font-family: Consolas, monospace;
+        font-size: 14px;
+    }
+
+    .pantalla-corte-impresion .corte-impresion h2,
+    .pantalla-corte-impresion .corte-impresion-subtitulo {
+        text-align: center;
+    }
+
+    .pantalla-corte-impresion .corte-impresion h2 {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .pantalla-corte-impresion .corte-impresion-subtitulo {
+        margin: 5px 0 16px;
+        font-weight: 700;
+    }
+
+    .pantalla-corte-impresion .corte-impresion hr {
+        border: 0;
+        border-top: 1px dashed #9ca3af;
+        opacity: 1;
+    }
+
+    .pantalla-corte-impresion .corte-impresion p {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 9px 0;
+    }
+
+    .pantalla-corte-impresion .corte-impresion-total {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .pantalla-corte-impresion .corte-impresion-diferencia {
+        font-weight: 700;
+    }
+
+    .pantalla-corte-impresion .corte-firma {
+        justify-content: center !important;
+        margin-top: 28px !important;
+    }
+
+    .pantalla-corte-impresion .corte-impresion-acciones {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .pantalla-corte-impresion .corte-btn-cancelar {
+        background-color: #9ca3af;
+        color: white;
+        text-decoration: none;
+    }
+
+    .pantalla-corte-impresion .corte-btn-cancelar:hover {
+        background-color: #6b7280;
+        color: white;
+    }
+
+    @media (max-width: 900px) {
+        .pantalla-corte .corte-tarjetas {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 575px) {
+        .pantalla-corte .corte-tarjetas {
+            grid-template-columns: 1fr;
+        }
+
+        .pantalla-corte .corte-campo-acciones {
+            flex-direction: column;
+        }
+
+        .pantalla-corte .corte-campo-acciones .btn {
+            width: 100%;
+        }
+    }
+
+    @media print {
+        body.pantalla-corte-impresion * {
+            visibility: hidden;
+        }
+
+        body.pantalla-corte-impresion .corte-impresion,
+        body.pantalla-corte-impresion .corte-impresion * {
+            visibility: visible;
+        }
+
+        body.pantalla-corte-impresion .corte-impresion {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 80mm;
+            max-width: 80mm;
+            border: 0;
+            border-radius: 0;
+        }
+    }
+
     body.pantalla-ticket .ticket-impresion,
     body.pantalla-ticket .ticket-impresion * {
         visibility: visible;
