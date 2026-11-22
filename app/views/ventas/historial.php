@@ -2,16 +2,6 @@
 $formatearImporte = static function ($importe) {
     return '$' . number_format((float) $importe, 2, '.', ',');
 };
-$textoEstadoHistorial = [
-    'Completada' => 'Completada',
-    'Cancelada' => 'Cancelada',
-    'Pendiente' => 'Pendiente'
-];
-$claseEstadoHistorial = [
-    'Completada' => 'historial-estado-completada',
-    'Cancelada' => 'historial-estado-cancelada',
-    'Pendiente' => 'historial-estado-pendiente'
-];
 $inicioRango = $totalVentas === 0 ? 0 : (($pagina - 1) * 20) + 1;
 $finRango = min($pagina * 20, $totalVentas);
 ?>
@@ -99,19 +89,6 @@ $finRango = min($pagina * 20, $totalVentas);
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-12 col-sm-6 col-lg">
-                    <label class="form-label" for="filtroEstado">Estado</label>
-                    <select class="form-select" id="filtroEstado" name="estado">
-                        <?php foreach (['Todos', 'Completada', 'Cancelada', 'Pendiente'] as $estadoOpcion): ?>
-                            <option
-                                value="<?php echo htmlspecialchars($estadoOpcion, ENT_QUOTES, 'UTF-8'); ?>"
-                                <?php echo $estado === $estadoOpcion ? 'selected' : ''; ?>
-                            >
-                                <?php echo htmlspecialchars($estadoOpcion, ENT_QUOTES, 'UTF-8'); ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
                 <div class="col-12 col-sm-auto">
                     <button class="btn btn-primary" type="submit">Buscar</button>
                 </div>
@@ -127,17 +104,12 @@ $finRango = min($pagina * 20, $totalVentas);
         <article class="seccion-card historial-resumen-tarjeta">
             <span>Total vendido</span>
             <strong><?php echo $formatearImporte($resumen['TotalVendido'] ?? 0); ?></strong>
-            <small>solo ventas completadas</small>
-        </article>
-        <article class="seccion-card historial-resumen-tarjeta">
-            <span>Ventas completadas</span>
-            <strong><?php echo (int) ($resumen['VentasCompletadas'] ?? 0); ?></strong>
             <small>en el periodo</small>
         </article>
-        <article class="seccion-card historial-resumen-tarjeta historial-resumen-canceladas">
-            <span>Ventas canceladas</span>
-            <strong><?php echo (int) ($resumen['VentasCanceladas'] ?? 0); ?></strong>
-            <small><?php echo $formatearImporte($resumen['TotalCancelado'] ?? 0); ?> · no suman al total</small>
+        <article class="seccion-card historial-resumen-tarjeta">
+            <span>Número de ventas</span>
+            <strong><?php echo (int) ($resumen['NumeroVentas'] ?? 0); ?></strong>
+            <small>en el periodo</small>
         </article>
     </section>
 
@@ -152,14 +124,13 @@ $finRango = min($pagina * 20, $totalVentas);
                         <th scope="col">Método de pago</th>
                         <th scope="col">Productos</th>
                         <th scope="col">Total</th>
-                        <th scope="col">Estado</th>
                         <th scope="col">Acción</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($ventas)): ?>
                         <tr>
-                            <td colspan="8" class="text-center">No se encontraron ventas con esos filtros.</td>
+                            <td colspan="7" class="text-center">No se encontraron ventas con esos filtros.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($ventas as $venta): ?>
@@ -180,11 +151,6 @@ $finRango = min($pagina * 20, $totalVentas);
                                 <td><?php echo htmlspecialchars($venta['Metodo'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td><?php echo (int) $venta['Productos']; ?></td>
                                 <td><strong><?php echo $formatearImporte($venta['Total']); ?></strong></td>
-                                <td>
-                                    <span class="historial-estado <?php echo $claseEstadoHistorial[$venta['Estado']] ?? 'historial-estado-pendiente'; ?>">
-                                        <?php echo htmlspecialchars($textoEstadoHistorial[$venta['Estado']] ?? $venta['Estado'], ENT_QUOTES, 'UTF-8'); ?>
-                                    </span>
-                                </td>
                                 <td>
                                     <a
                                         class="btn btn-sm btn-outline-primary"

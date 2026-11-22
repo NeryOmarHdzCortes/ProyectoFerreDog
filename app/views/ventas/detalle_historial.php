@@ -2,12 +2,6 @@
 $formatearImporte = static function ($importe) {
     return '$' . number_format((float) $importe, 2, '.', ',');
 };
-$textoEstado = (string) $venta['Estado'];
-$clasesEstado = [
-    'Completada' => 'historial-estado-completada',
-    'Cancelada' => 'historial-estado-cancelada',
-    'Pendiente' => 'historial-estado-pendiente'
-];
 $parametrosRegresoUrl = array_merge(
     ['c' => 'historial', 'a' => 'index'],
     $parametrosRegreso
@@ -23,9 +17,6 @@ $urlRegresar = '/ProyectoFerredog/public/index.php?'
         <div>
             <h1 class="titulo-pagina">
                 Venta <?php echo htmlspecialchars($folio, ENT_QUOTES, 'UTF-8'); ?>
-                <span class="historial-estado <?php echo $clasesEstado[$textoEstado] ?? 'historial-estado-pendiente'; ?>">
-                    <?php echo htmlspecialchars($textoEstado, ENT_QUOTES, 'UTF-8'); ?>
-                </span>
             </h1>
             <p class="subtitulo-pagina">Detalle de la venta · solo consulta</p>
         </div>

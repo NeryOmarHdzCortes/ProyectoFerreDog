@@ -79,20 +79,12 @@ class HistorialController {
             $errores[] = 'El método de pago seleccionado no es válido.';
         }
 
-        $estadosValidos = ['Todos', 'Completada', 'Cancelada', 'Pendiente'];
-        $estado = $this->obtenerTexto($_GET['estado'] ?? 'Todos');
-        if (!in_array($estado, $estadosValidos, true)) {
-            $errores[] = 'El estado seleccionado no es válido.';
-            $estado = 'Todos';
-        }
-
         $filtros = [
             'idVenta' => $idVenta,
             'desde' => $desde,
             'hasta' => $hasta,
             'idEmpleado' => $idEmpleado,
-            'idMetodoPago' => $idMetodoPago,
-            'estado' => $estado
+            'idMetodoPago' => $idMetodoPago
         ];
         $totalVentas = $this->modeloVenta->contarVentasHistorial($filtros);
         $totalPaginas = max(1, (int) ceil($totalVentas / self::VENTAS_POR_PAGINA));
@@ -114,8 +106,7 @@ class HistorialController {
             'desde' => $desde,
             'hasta' => $hasta,
             'vendedor' => $idEmpleado === null ? 'Todos' : (string) $idEmpleado,
-            'metodo' => $idMetodoPago === null ? 'Todos' : (string) $idMetodoPago,
-            'estado' => $estado
+            'metodo' => $idMetodoPago === null ? 'Todos' : (string) $idMetodoPago
         ];
         $parametrosPaginacion = array_merge(
             ['c' => 'historial', 'a' => 'index'],
@@ -198,10 +189,6 @@ class HistorialController {
                 ? (string) $idMetodo
                 : 'Todos';
         }
-        $estado = $this->obtenerTexto($_GET['estado'] ?? 'Todos');
-        if (!in_array($estado, ['Todos', 'Completada', 'Cancelada', 'Pendiente'], true)) {
-            $estado = 'Todos';
-        }
         $pagina = $this->obtenerEntero($_GET['pagina'] ?? 1);
         if ($pagina === null || $pagina < 1) {
             $pagina = 1;
@@ -213,7 +200,6 @@ class HistorialController {
             'hasta' => $hasta,
             'vendedor' => $vendedor,
             'metodo' => $metodo,
-            'estado' => $estado,
             'pagina' => $pagina
         ];
     }

@@ -170,6 +170,7 @@ class Venta {
             "SELECT DISTINCT e.Id_Empleado, CONCAT(e.Nombre, ' ', e.Apellidos) AS Vendedor
              FROM ventas v
              INNER JOIN empleados e ON e.Id_Empleado = v.Id_Empleado
+             WHERE v.Estado = 'Completada'
              ORDER BY Vendedor"
         );
 
@@ -195,11 +196,8 @@ class Venta {
     public function obtenerResumenHistorialVentas(array $filtros) {
         list($condiciones, $parametros) = $this->construirFiltrosHistorial($filtros);
         $consulta = $this->pdo->prepare(
-            "SELECT
-                COALESCE(SUM(CASE WHEN v.Estado = 'Completada' THEN v.Total ELSE 0 END), 0) AS TotalVendido,
-                COALESCE(SUM(CASE WHEN v.Estado = 'Completada' THEN 1 ELSE 0 END), 0) AS VentasCompletadas,
-                COALESCE(SUM(CASE WHEN v.Estado = 'Cancelada' THEN 1 ELSE 0 END), 0) AS VentasCanceladas,
-                COALESCE(SUM(CASE WHEN v.Estado = 'Cancelada' THEN v.Total ELSE 0 END), 0) AS TotalCancelado
+            "SELECT COALESCE(SUM(v.Total), 0) AS TotalVendido,
+                    COUNT(*) AS NumeroVentas
              FROM ventas v" . $condiciones
         );
         $consulta->execute($parametros);
@@ -212,7 +210,7 @@ class Venta {
      */
     public function listarVentasHistorial(array $filtros, $limite, $desplazamiento) {
         list($condiciones, $parametros) = $this->construirFiltrosHistorial($filtros);
-        $sql = "SELECT v.Id_Ventas, v.Fecha, v.Total, v.Estado,
+        $sql = "SELECT v.Id_Ventas, v.Fecha, v.Total,
                        CONCAT(e.Nombre, ' ', e.Apellidos) AS Vendedor,
                        mp.Nombre AS Metodo,
                        COUNT(d.Id_Detalle) AS Productos
@@ -221,7 +219,7 @@ class Venta {
                 INNER JOIN metodo_pago mp ON mp.Id_Metodo_Pago = v.Id_Metodo_Pago
                 LEFT JOIN detalle_ventas d ON d.Id_Ventas = v.Id_Ventas"
             . $condiciones
-            . " GROUP BY v.Id_Ventas, v.Fecha, v.Total, v.Estado,
+            . " GROUP BY v.Id_Ventas, v.Fecha, v.Total,
                          e.Nombre, e.Apellidos, mp.Nombre
                 ORDER BY v.Fecha DESC, v.Id_Ventas DESC
                 LIMIT ? OFFSET ?";
@@ -246,7 +244,7 @@ class Venta {
      */
     public function obtenerVentaHistorial($idVenta) {
         $consulta = $this->pdo->prepare(
-            "SELECT v.Id_Ventas, v.Fecha, v.Total, v.Estado,
+            "SELECT v.Id_Ventas, v.Fecha, v.Total,
                     mp.Nombre AS Metodo,
                     CONCAT(e.Nombre, ' ', e.Apellidos) AS Vendedor,
                     COALESCE(
@@ -257,7 +255,8 @@ class Venta {
              INNER JOIN metodo_pago mp ON mp.Id_Metodo_Pago = v.Id_Metodo_Pago
              INNER JOIN empleados e ON e.Id_Empleado = v.Id_Empleado
              LEFT JOIN cliente c ON c.Id_Cliente = v.Id_Cliente
-             WHERE v.Id_Ventas = ?"
+             WHERE v.Id_Ventas = ?
+               AND v.Estado = 'Completada'"
         );
         $consulta->execute([$idVenta]);
 
@@ -265,7 +264,7 @@ class Venta {
     }
 
     private function construirFiltrosHistorial(array $filtros) {
-        $condiciones = [];
+        $condiciones = ["v.Estado = 'Completada'"];
         $parametros = [];
 
         if (!empty($filtros['idVenta'])) {
@@ -290,13 +289,8 @@ class Venta {
             $condiciones[] = 'v.Id_Metodo_Pago = ?';
             $parametros[] = (int) $filtros['idMetodoPago'];
         }
-        if (($filtros['estado'] ?? 'Todos') !== 'Todos') {
-            $condiciones[] = 'v.Estado = ?';
-            $parametros[] = $filtros['estado'];
-        }
-
         return [
-            empty($condiciones) ? '' : ' WHERE ' . implode(' AND ', $condiciones),
+            ' WHERE ' . implode(' AND ', $condiciones),
             $parametros
         ];
     }
