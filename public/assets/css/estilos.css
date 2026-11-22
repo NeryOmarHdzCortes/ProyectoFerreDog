@@ -1799,3 +1799,99 @@ input:disabled+.slider {
         box-shadow: none;
     }
 }
+
+.pantalla-historial .historial-filtros {
+    margin-bottom: 16px;
+}
+
+.pantalla-historial .historial-validacion {
+    margin-top: 8px;
+}
+
+.pantalla-historial .historial-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.pantalla-historial .historial-resumen-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 14px 16px;
+}
+
+.pantalla-historial .historial-resumen-tarjeta > span {
+    color: #475569;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.pantalla-historial .historial-resumen-tarjeta > strong {
+    color: #111827;
+    font-size: 23px;
+    line-height: 1.15;
+}
+
+.pantalla-historial .historial-resumen-tarjeta > small {
+    color: #64748b;
+}
+
+.pantalla-historial .historial-resumen-canceladas > strong {
+    color: #b91c1c;
+}
+
+.pantalla-historial .historial-tabla {
+    padding: 0 14px 12px;
+}
+
+.pantalla-historial .historial-tabla .table {
+    margin-bottom: 8px;
+}
+
+.pantalla-historial .historial-tabla thead th {
+    color: #667085;
+    font-size: 11px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.pantalla-historial .historial-estado {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pantalla-historial .historial-estado-completada {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.pantalla-historial .historial-estado-cancelada {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.pantalla-historial .historial-estado-pendiente {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.pantalla-historial .historial-pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #475569;
+    font-size: 13px;
+}
+
+.pantalla-historial .historial-pie nav {
+    margin-left: auto;
+}

@@ -51,6 +51,12 @@
                         <span class="menu-icono">⚠️</span>
                         <span>Alertas de stock</span>
                     </a>
+
+                    <a href="/ProyectoFerredog/public/index.php?c=historial&amp;a=index"
+                       class="menu-item <?php echo menuActivo('historial', $paginaActual); ?>">
+                        <span class="menu-icono">🧾</span>
+                        <span>Historial de ventas</span>
+                    </a>
                     
                 <?php elseif ($rol === 'Almacenista'): ?>
                     <!-- Menú Almacenista -->

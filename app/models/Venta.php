@@ -161,4 +161,120 @@ class Venta {
 
         return $consulta->fetch();
     }
+
+    /**
+     * Lista vendedores con ventas para los filtros del historial.
+     */
+    public function listarVendedoresHistorial() {
+        $consulta = $this->pdo->query(
+            "SELECT DISTINCT e.Id_Empleado, CONCAT(e.Nombre, ' ', e.Apellidos) AS Vendedor
+             FROM ventas v
+             INNER JOIN empleados e ON e.Id_Empleado = v.Id_Empleado
+             ORDER BY Vendedor"
+        );
+
+        return $consulta->fetchAll();
+    }
+
+    /**
+     * Cuenta las ventas que coinciden con los filtros del historial.
+     */
+    public function contarVentasHistorial(array $filtros) {
+        list($condiciones, $parametros) = $this->construirFiltrosHistorial($filtros);
+        $consulta = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM ventas v' . $condiciones
+        );
+        $consulta->execute($parametros);
+
+        return (int) $consulta->fetchColumn();
+    }
+
+    /**
+     * Resume las ventas filtradas; los importes cancelados no suman al vendido.
+     */
+    public function obtenerResumenHistorialVentas(array $filtros) {
+        list($condiciones, $parametros) = $this->construirFiltrosHistorial($filtros);
+        $consulta = $this->pdo->prepare(
+            "SELECT
+                COALESCE(SUM(CASE WHEN v.Estado = 'Completada' THEN v.Total ELSE 0 END), 0) AS TotalVendido,
+                COALESCE(SUM(CASE WHEN v.Estado = 'Completada' THEN 1 ELSE 0 END), 0) AS VentasCompletadas,
+                COALESCE(SUM(CASE WHEN v.Estado = 'Cancelada' THEN 1 ELSE 0 END), 0) AS VentasCanceladas,
+                COALESCE(SUM(CASE WHEN v.Estado = 'Cancelada' THEN v.Total ELSE 0 END), 0) AS TotalCancelado
+             FROM ventas v" . $condiciones
+        );
+        $consulta->execute($parametros);
+
+        return $consulta->fetch();
+    }
+
+    /**
+     * Lista ventas históricas con vendedor, método y cantidad de productos.
+     */
+    public function listarVentasHistorial(array $filtros, $limite, $desplazamiento) {
+        list($condiciones, $parametros) = $this->construirFiltrosHistorial($filtros);
+        $sql = "SELECT v.Id_Ventas, v.Fecha, v.Total, v.Estado,
+                       CONCAT(e.Nombre, ' ', e.Apellidos) AS Vendedor,
+                       mp.Nombre AS Metodo,
+                       COUNT(d.Id_Detalle) AS Productos
+                FROM ventas v
+                INNER JOIN empleados e ON e.Id_Empleado = v.Id_Empleado
+                INNER JOIN metodo_pago mp ON mp.Id_Metodo_Pago = v.Id_Metodo_Pago
+                LEFT JOIN detalle_ventas d ON d.Id_Ventas = v.Id_Ventas"
+            . $condiciones
+            . " GROUP BY v.Id_Ventas, v.Fecha, v.Total, v.Estado,
+                         e.Nombre, e.Apellidos, mp.Nombre
+                ORDER BY v.Fecha DESC, v.Id_Ventas DESC
+                LIMIT ? OFFSET ?";
+        $consulta = $this->pdo->prepare($sql);
+        $indice = 1;
+        foreach ($parametros as $parametro) {
+            $consulta->bindValue(
+                $indice++,
+                $parametro,
+                is_int($parametro) ? PDO::PARAM_INT : PDO::PARAM_STR
+            );
+        }
+        $consulta->bindValue($indice++, (int) $limite, PDO::PARAM_INT);
+        $consulta->bindValue($indice, (int) $desplazamiento, PDO::PARAM_INT);
+        $consulta->execute();
+
+        return $consulta->fetchAll();
+    }
+
+    private function construirFiltrosHistorial(array $filtros) {
+        $condiciones = [];
+        $parametros = [];
+
+        if (!empty($filtros['idVenta'])) {
+            $condiciones[] = 'v.Id_Ventas = ?';
+            $parametros[] = (int) $filtros['idVenta'];
+        }
+        if (!empty($filtros['desde'])) {
+            $condiciones[] = 'v.Fecha >= ?';
+            $parametros[] = $filtros['desde'];
+        }
+        if (!empty($filtros['hasta'])) {
+            $condiciones[] = 'v.Fecha <= ?';
+            $parametros[] = $filtros['hasta'];
+        }
+        if (isset($filtros['idEmpleado']) && $filtros['idEmpleado'] !== 'Todos'
+            && $filtros['idEmpleado'] !== null) {
+            $condiciones[] = 'v.Id_Empleado = ?';
+            $parametros[] = (int) $filtros['idEmpleado'];
+        }
+        if (isset($filtros['idMetodoPago']) && $filtros['idMetodoPago'] !== 'Todos'
+            && $filtros['idMetodoPago'] !== null) {
+            $condiciones[] = 'v.Id_Metodo_Pago = ?';
+            $parametros[] = (int) $filtros['idMetodoPago'];
+        }
+        if (($filtros['estado'] ?? 'Todos') !== 'Todos') {
+            $condiciones[] = 'v.Estado = ?';
+            $parametros[] = $filtros['estado'];
+        }
+
+        return [
+            empty($condiciones) ? '' : ' WHERE ' . implode(' AND ', $condiciones),
+            $parametros
+        ];
+    }
 }
