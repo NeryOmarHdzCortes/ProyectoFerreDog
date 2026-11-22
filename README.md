@@ -220,3 +220,11 @@ Las alertas se calculan al consultar y desaparecen al aumentar el stock por enci
 3. Pulsa **Imprimir corte** para ver la vista previa; usa **Cancelar** para regresar o **Imprimir** para abrir la impresión del navegador.
 
 El efectivo contado y la diferencia no se guardan.
+
+### Historial de ventas (Administrador)
+
+1. Inicia sesión con un usuario Administrador y abre **Historial de ventas** en el menú lateral.
+2. Usa los filtros de folio, fechas, vendedor, método de pago o estado y pulsa **Buscar**. El periodo inicial va del primer día del mes a hoy.
+3. Revisa el resumen y las ventas ordenadas de la más reciente a la más antigua; usa la paginación para recorrer los resultados.
+4. Pulsa **Ver** para consultar los datos y productos de una venta. **Regresar** vuelve al historial conservando los filtros y la página actual.
+5. Si necesitas una copia, pulsa **Imprimir ticket**. El módulo es de solo consulta: no modifica ni elimina ventas.
