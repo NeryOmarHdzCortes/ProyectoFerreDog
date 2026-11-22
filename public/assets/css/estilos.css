@@ -1608,6 +1608,11 @@ input:disabled+.slider {
         border-radius: 6px;
     }
 
+    .pantalla-corte .corte-resultado[hidden],
+    .pantalla-corte .corte-btn-imprimir[hidden] {
+        display: none;
+    }
+
     .pantalla-corte .corte-resultado p {
         flex: 1 1 100%;
         margin: 0;
