@@ -121,7 +121,11 @@ class HistorialController {
             ['c' => 'historial', 'a' => 'index'],
             $parametrosFiltros
         );
-        $mensajeError = implode(' ', array_unique($errores));
+        $mensajeSesion = $this->obtenerTexto($_SESSION['mensaje_error'] ?? '');
+        unset($_SESSION['mensaje_error']);
+        $mensajeError = implode(' ', array_unique(array_filter(
+            array_merge($errores, [$mensajeSesion])
+        )));
         $titulo = 'Historial de ventas - Ferredog';
         $scriptExtra = 'historial.js?v=' . filemtime(BASE_PATH . '/public/assets/js/historial.js');
 
@@ -129,6 +133,95 @@ class HistorialController {
         require_once BASE_PATH . '/app/views/layout/sidebar.php';
         require BASE_PATH . '/app/views/ventas/historial.php';
         require_once BASE_PATH . '/app/views/layout/footer.php';
+    }
+
+    /**
+     * Muestra los datos y el ticket de una venta sin acciones de modificación.
+     */
+    public function ver() {
+        $idVenta = $this->obtenerEntero($_GET['id'] ?? null);
+        $parametrosRegreso = $this->obtenerParametrosRegreso();
+        if ($idVenta === null || $idVenta <= 0) {
+            $this->redirigirAlHistorial('El folio de la venta no es válido.', $parametrosRegreso);
+        }
+
+        try {
+            $venta = $this->modeloVenta->obtenerVentaHistorial($idVenta);
+            if (!$venta) {
+                $this->redirigirAlHistorial('No se encontró la venta solicitada.', $parametrosRegreso);
+            }
+
+            $detalles = $this->modeloVenta->listarDetallesTicket($idVenta);
+            $folio = 'V-' . str_pad((string) $idVenta, 4, '0', STR_PAD_LEFT);
+            $fechaVenta = (new DateTime($venta['Fecha']))->format('d/m/Y');
+            $titulo = 'Venta ' . $folio . ' - Ferredog';
+            $claseCuerpo = 'pantalla-ticket pantalla-historial';
+            $scriptExtra = 'imprimir.js?v=' . filemtime(BASE_PATH . '/public/assets/js/imprimir.js');
+
+            require_once BASE_PATH . '/app/views/layout/header.php';
+            require_once BASE_PATH . '/app/views/layout/sidebar.php';
+            require BASE_PATH . '/app/views/ventas/detalle_historial.php';
+            require_once BASE_PATH . '/app/views/layout/footer.php';
+        } catch (Throwable $error) {
+            error_log('Error al consultar el historial de la venta #' . $idVenta . ': ' . $error->getMessage());
+            $this->redirigirAlHistorial(
+                'No se pudo consultar el detalle de la venta. Intenta de nuevo.',
+                $parametrosRegreso
+            );
+        }
+    }
+
+    private function obtenerParametrosRegreso() {
+        $folio = $this->obtenerTexto($_GET['folio'] ?? '');
+        if ($folio !== '' && preg_match('/^(?:V-)?[0-9]{1,10}$/i', $folio) !== 1) {
+            $folio = '';
+        }
+        $desde = $this->validarFecha($this->obtenerTexto($_GET['desde'] ?? ''))
+            ?? date('Y-m-01');
+        $hasta = $this->validarFecha($this->obtenerTexto($_GET['hasta'] ?? ''))
+            ?? date('Y-m-d');
+        if ($desde > $hasta) {
+            $desde = date('Y-m-01');
+            $hasta = date('Y-m-d');
+        }
+        $vendedor = $this->obtenerTexto($_GET['vendedor'] ?? 'Todos');
+        if ($vendedor !== 'Todos') {
+            $idVendedor = $this->obtenerEntero($vendedor);
+            $vendedor = $idVendedor !== null && $idVendedor > 0
+                ? (string) $idVendedor
+                : 'Todos';
+        }
+        $metodo = $this->obtenerTexto($_GET['metodo'] ?? 'Todos');
+        if ($metodo !== 'Todos') {
+            $idMetodo = $this->obtenerEntero($metodo);
+            $metodo = $idMetodo !== null && $idMetodo > 0
+                ? (string) $idMetodo
+                : 'Todos';
+        }
+        $estado = $this->obtenerTexto($_GET['estado'] ?? 'Todos');
+        if (!in_array($estado, ['Todos', 'Completada', 'Cancelada', 'Pendiente'], true)) {
+            $estado = 'Todos';
+        }
+        $pagina = $this->obtenerEntero($_GET['pagina'] ?? 1);
+        if ($pagina === null || $pagina < 1) {
+            $pagina = 1;
+        }
+
+        return [
+            'folio' => $folio,
+            'desde' => $desde,
+            'hasta' => $hasta,
+            'vendedor' => $vendedor,
+            'metodo' => $metodo,
+            'estado' => $estado,
+            'pagina' => $pagina
+        ];
+    }
+
+    private function redirigirAlHistorial($mensaje, array $parametros) {
+        $_SESSION['mensaje_error'] = $mensaje;
+        header('Location: ' . self::URL_HISTORIAL . '&' . http_build_query($parametros));
+        exit;
     }
 
     private function validarFecha($fecha) {

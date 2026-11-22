@@ -241,6 +241,29 @@ class Venta {
         return $consulta->fetchAll();
     }
 
+    /**
+     * Obtiene los datos de cabecera de una venta para la vista de solo consulta.
+     */
+    public function obtenerVentaHistorial($idVenta) {
+        $consulta = $this->pdo->prepare(
+            "SELECT v.Id_Ventas, v.Fecha, v.Total, v.Estado,
+                    mp.Nombre AS Metodo,
+                    CONCAT(e.Nombre, ' ', e.Apellidos) AS Vendedor,
+                    COALESCE(
+                        NULLIF(TRIM(CONCAT(c.Nombre, ' ', c.Apellidos)), ''),
+                        'Venta de mostrador'
+                    ) AS Cliente
+             FROM ventas v
+             INNER JOIN metodo_pago mp ON mp.Id_Metodo_Pago = v.Id_Metodo_Pago
+             INNER JOIN empleados e ON e.Id_Empleado = v.Id_Empleado
+             LEFT JOIN cliente c ON c.Id_Cliente = v.Id_Cliente
+             WHERE v.Id_Ventas = ?"
+        );
+        $consulta->execute([$idVenta]);
+
+        return $consulta->fetch();
+    }
+
     private function construirFiltrosHistorial(array $filtros) {
         $condiciones = [];
         $parametros = [];
