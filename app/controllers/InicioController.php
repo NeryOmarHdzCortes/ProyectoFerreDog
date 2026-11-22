@@ -10,6 +10,7 @@
 
 require_once BASE_PATH . '/includes/auth.php';
 require_once BASE_PATH . '/config/database.php';
+require_once BASE_PATH . '/app/models/Producto.php';
 
 class InicioController {
     private $pdo;
@@ -40,8 +41,15 @@ class InicioController {
 
         // Conteos que ve cada rol (design.md, W-03)
         $conteos = [];
+        $totalAlertasStock = 0;
 
         if ($rol === 'Administrador') {
+            try {
+                $modeloProducto = new Producto($this->pdo);
+                $totalAlertasStock = (int) $modeloProducto->contarEnStockMinimo();
+            } catch (PDOException $error) {
+                error_log('No se pudieron consultar las alertas de stock en Inicio: ' . $error->getMessage());
+            }
             $conteos['usuarios_activos'] = $this->contar(self::SQL_USUARIOS_ACTIVOS);
             $conteos['productos_catalogo'] = $this->contar(self::SQL_PRODUCTOS_CATALOGO);
             $conteos['proveedores_activos'] = $this->contar(self::SQL_PROVEEDORES_ACTIVOS);

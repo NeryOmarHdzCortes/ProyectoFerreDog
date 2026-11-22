@@ -2,6 +2,18 @@
         <main class="contenido-principal">
             <h1 class="titulo-pagina">Bienvenido(a), <?php echo htmlspecialchars($nombre); ?></h1>
             <p class="subtitulo-pagina">Pantalla de inicio · el menú lateral cambia según el rol</p>
+
+            <?php if ($rol === 'Administrador' && $totalAlertasStock > 0): ?>
+                <section class="inicio-alerta-stock" role="alert">
+                    <strong>⚠ Hay <?php echo (int) $totalAlertasStock; ?> productos en su stock mínimo</strong>
+                    <p>
+                        El sistema los detectó automáticamente. Revísalos en
+                        <a href="/ProyectoFerredog/public/index.php?c=alerta&amp;a=lista">
+                            "Ver alertas de stock bajo"
+                        </a>.
+                    </p>
+                </section>
+            <?php endif; ?>
             
             <!-- Tarjetas de conteos -->
             <div class="row g-4 mb-4">

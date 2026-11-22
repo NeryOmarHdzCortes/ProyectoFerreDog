@@ -46,10 +46,11 @@
                         <span>Pedidos</span>
                     </a>
                     
-                    <div class="menu-item menu-item-deshabilitado">
-                        <span class="menu-icono">💰</span>
-                        <span>Ventas <small class="badge-sprint">Sprint 3</small></span>
-                    </div>
+                    <a href="/ProyectoFerredog/public/index.php?c=alerta&amp;a=lista"
+                       class="menu-item <?php echo menuActivo('alerta', $paginaActual); ?>">
+                        <span class="menu-icono">⚠️</span>
+                        <span>Alertas de stock</span>
+                    </a>
                     
                 <?php elseif ($rol === 'Almacenista'): ?>
                     <!-- Menú Almacenista -->
@@ -64,11 +65,6 @@
                         <span class="menu-icono">📥</span>
                         <span>Entradas</span>
                     </a>
-                    
-                    <div class="menu-item menu-item-deshabilitado">
-                        <span class="menu-icono">⚠️</span>
-                        <span>Alertas de stock <small class="badge-sprint">Sprint 3</small></span>
-                    </div>
                     
                 <?php elseif ($rol === 'Vendedor'): ?>
                     <!-- Menú Vendedor -->
