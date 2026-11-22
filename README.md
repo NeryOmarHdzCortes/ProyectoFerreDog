@@ -70,9 +70,9 @@ Proyecto de la materia **Desarrollo e Implementación de Sistemas de Informació
 
 | Rol | Puede hacer |
 |---|---|
-| Administrador | Usuarios, productos, precios, proveedores y pedidos a proveedores |
+| Administrador | Usuarios, productos, precios, proveedores, pedidos y alertas de stock |
 | Almacenista | Consultar productos y stock; buscar pedidos por recibir y registrar entradas |
-| Vendedor | Solo consultar y buscar productos |
+| Vendedor | Consultar productos, registrar ventas y consultar su corte de caja |
 
 ## Recuperación de contraseña
 
@@ -87,7 +87,7 @@ El código vence a los 10 minutos y solo se puede usar una vez.
 ## Estructura principal
 
 ```
-app/controllers/   Controladores (login, inicio, usuarios, productos, proveedores, pedidos, entradas)
+app/controllers/   Controladores (login, inicio, usuarios, productos, proveedores, pedidos, entradas, ventas, alertas y corte)
 app/models/        Acceso a datos con PDO y consultas preparadas
 app/views/         Vistas HTML/PHP
 app/libraries/     Envío de correo (PHPMailer, sin Composer)
@@ -151,7 +151,7 @@ El resultado de la última ejecución está en `docs/sprint2/pruebas_unitarias.m
 
 ## Nota
 
-El Sprint 1 cubre el inicio de sesión, la gestión de usuarios, el catálogo de productos y los proveedores. El Sprint 2 agrega los módulos de pedidos y entradas. Ventas y alertas de stock corresponden al Sprint 3.
+El Sprint 1 cubre el inicio de sesión, la gestión de usuarios, el catálogo de productos y los proveedores. El Sprint 2 agrega pedidos y entradas. El Sprint 3 agrega ventas, alertas de stock y corte de caja.
 
 ## Módulos del Sprint 2
 
@@ -189,6 +189,34 @@ ORDER BY m.Id_Movimiento DESC;
 
 - **Administrador:** puede entrar a Pedidos; Entradas no aparece en su menú y su acceso directo debe denegarse.
 - **Almacenista:** puede entrar a Entradas; Pedidos no aparece en su menú y su acceso directo debe denegarse.
-- **Vendedor:** solo consulta productos; el acceso directo a Pedidos y Entradas debe denegarse.
+- **Vendedor:** puede entrar a Ventas y Corte de caja; el acceso directo a Pedidos y Entradas debe denegarse.
 
 Los módulos de Sprint 2 no deben probarse usando pedidos reales de operación. Para validar inventario y movimientos, utiliza pedidos y productos preparados para la prueba.
+
+## Módulos del Sprint 3
+
+### Ventas (Vendedor)
+
+1. Inicia sesión con un usuario Vendedor y abre **Ventas**.
+2. Busca un producto por nombre o código de barras, indica la cantidad y pulsa **Agregar**. Comprueba el subtotal y el total del ticket.
+3. Prueba el pago en efectivo con un importe menor al total y después con uno suficiente; revisa el faltante o el cambio. Con Tarjeta y Transferencia, el pago se completa automáticamente con el total.
+4. Confirma la venta para ver la pantalla de registro y el ticket. Desde ahí puedes imprimirlo o iniciar una nueva venta.
+
+> Registrar una venta modifica permanentemente las ventas y las existencias mediante los triggers de la base de datos. Para probar, utiliza una base y productos preparados para pruebas.
+
+### Alertas de stock (Administrador)
+
+1. Inicia sesión como Administrador. El encabezado muestra el total de productos activos en o por debajo de su stock mínimo y lo actualiza periódicamente.
+2. Abre **Alertas de stock** desde el menú o desde el contador. Revisa existencia, mínimo y proveedor; cuando no haya productos en alerta aparece el estado vacío.
+3. En un producto con proveedor, pulsa **Registrar pedido**. Nuevo pedido abre con ese proveedor seleccionado y resalta el producto; captura manualmente la cantidad.
+4. En un producto sin proveedor, comprueba que la acción esté deshabilitada y muestre **Sin proveedor**.
+
+Las alertas se calculan al consultar y desaparecen al aumentar el stock por encima del mínimo. No se guardan alertas.
+
+### Corte de caja (Vendedor)
+
+1. Inicia sesión como Vendedor y abre **Corte de caja**. El resumen incluye únicamente las ventas completadas de hoy del vendedor actual y muestra las canceladas por separado.
+2. Escribe el efectivo contado y pulsa **Calcular diferencia**. Revisa si el resultado es Faltante, Sobrante o Cuadrado.
+3. Pulsa **Imprimir corte** para ver la vista previa; usa **Cancelar** para regresar o **Imprimir** para abrir la impresión del navegador.
+
+El efectivo contado y la diferencia no se guardan.
