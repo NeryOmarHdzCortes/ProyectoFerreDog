@@ -87,6 +87,8 @@
                 </table>
             </div>
 
+            <div id="alertaCantidadTicketVenta" class="alerta-error venta-alerta" role="alert" hidden></div>
+
             <div class="venta-total">
                 <strong>Total</strong>
                 <strong id="totalVenta">$0.00</strong>

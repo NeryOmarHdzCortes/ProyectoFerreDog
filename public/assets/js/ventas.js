@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const resultados = document.getElementById('resultadosProductosVenta');
     const errorBusqueda = document.getElementById('busquedaProductoVenta-error');
     const alertaVenta = document.getElementById('alertaVenta');
+    const alertaCantidadTicket = document.getElementById('alertaCantidadTicketVenta');
     const renglonesTicket = document.getElementById('renglonesTicketVenta');
     const salidaTotal = document.getElementById('totalVenta');
     const selectorMetodoPago = document.getElementById('metodoPagoVenta');
@@ -45,6 +46,11 @@ document.addEventListener('DOMContentLoaded', function () {
     function mostrarAlertaVenta(mensaje) {
         alertaVenta.textContent = mensaje;
         alertaVenta.hidden = mensaje === '';
+    }
+
+    function mostrarAlertaCantidadTicket(mensaje) {
+        alertaCantidadTicket.textContent = mensaje;
+        alertaCantidadTicket.hidden = mensaje === '';
     }
 
     function mostrarResultadosVacios(mensaje) {
@@ -289,6 +295,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         mostrarErrorBusqueda('');
         mostrarAlertaVenta('');
+        mostrarAlertaCantidadTicket('');
         mostrarTicket();
     });
 
@@ -305,6 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (indice !== -1) {
             ticket.splice(indice, 1);
             mostrarAlertaVenta('');
+            mostrarAlertaCantidadTicket('');
             mostrarTicket();
         }
     });
@@ -327,6 +335,10 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
         if (!window.Reglas.puedeAgregar(Number(cantidadTexto), 0, renglon.existencias)) {
+            mostrarAlertaCantidadTicket(
+                '⚠ Existencia insuficiente: solo hay ' + renglon.existencias
+                    + ' piezas de ' + renglon.nombre + '.'
+            );
             mostrarAlertaVenta(
                 '⚠ Existencia insuficiente: solo hay ' + renglon.existencias
                     + ' piezas. El producto no se agregó.'
@@ -336,6 +348,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         renglon.cantidad = Number(cantidadTexto);
         mostrarAlertaVenta('');
+        mostrarAlertaCantidadTicket('');
         mostrarTicket();
     });
 
@@ -388,6 +401,7 @@ document.addEventListener('DOMContentLoaded', function () {
         selectorMetodoPago.selectedIndex = 0;
         mostrarErrorBusqueda('');
         mostrarAlertaVenta('');
+        mostrarAlertaCantidadTicket('');
         mostrarResultadosVacios('Busca un producto para ver resultados');
         productosEncontrados.clear();
         modalCancelar.hide();
