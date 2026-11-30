@@ -32,7 +32,8 @@ $finRango = min($pagina * 20, $totalVentas);
                         id="filtroFolio"
                         name="folio"
                         maxlength="12"
-                        placeholder="V-0000"
+                        inputmode="numeric"
+                        placeholder="Ej. 135"
                         value="<?php echo htmlspecialchars($parametrosFiltros['folio'], ENT_QUOTES, 'UTF-8'); ?>"
                         aria-describedby="historialValidacion"
                     >
@@ -136,7 +137,6 @@ $finRango = min($pagina * 20, $totalVentas);
                         <?php foreach ($ventas as $venta): ?>
                             <?php
                             $idVentaFila = (int) $venta['Id_Ventas'];
-                            $folioVenta = 'V-' . str_pad((string) $idVentaFila, 4, '0', STR_PAD_LEFT);
                             $fechaVenta = (new DateTime($venta['Fecha']))->format('d/m/Y');
                             $parametrosDetalle = array_merge(
                                 ['c' => 'historial', 'a' => 'ver', 'id' => $idVentaFila],
@@ -145,7 +145,7 @@ $finRango = min($pagina * 20, $totalVentas);
                             );
                             ?>
                             <tr>
-                                <td><strong><?php echo htmlspecialchars($folioVenta, ENT_QUOTES, 'UTF-8'); ?></strong></td>
+                                <td><strong><?php echo $idVentaFila; ?></strong></td>
                                 <td><?php echo htmlspecialchars($fechaVenta, ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td><?php echo htmlspecialchars($venta['Vendedor'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td><?php echo htmlspecialchars($venta['Metodo'], ENT_QUOTES, 'UTF-8'); ?></td>

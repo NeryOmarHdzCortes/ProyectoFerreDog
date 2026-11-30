@@ -8,9 +8,9 @@ $formatearImporte = static function ($importe) {
     <div class="ticket-layout">
         <section class="ticket-resumen">
             <div class="alerta-exito" role="status">
-                La venta se registró correctamente.
-                Total: <strong><?php echo $formatearImporte($venta['Total']); ?></strong>
-                · Método: <strong><?php echo htmlspecialchars($venta['Metodo'], ENT_QUOTES, 'UTF-8'); ?></strong>
+                ✓ Venta <?php echo htmlspecialchars($folio, ENT_QUOTES, 'UTF-8'); ?> registrada
+                · Total <?php echo $formatearImporte($venta['Total']); ?>
+                · Método <?php echo htmlspecialchars($venta['Metodo'], ENT_QUOTES, 'UTF-8'); ?>
             </div>
 
             <section class="seccion-card">

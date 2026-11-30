@@ -12,14 +12,27 @@ document.addEventListener('DOMContentLoaded', function () {
     const campoHasta = document.getElementById('filtroHasta');
     const mensajeValidacion = document.getElementById('historialValidacion');
 
+    function normalizarFolio(valor) {
+        return valor.trim().replace(/^V-?/i, '').replace(/^0+/, '');
+    }
+
+    campoFolio.addEventListener('input', function () {
+        const folio = normalizarFolio(campoFolio.value);
+        if (/^[0-9]+$/.test(folio)) {
+            campoFolio.value = folio;
+        }
+    });
+
     formulario.addEventListener('submit', function (evento) {
-        const folio = campoFolio.value.trim();
+        const folioOriginal = campoFolio.value.trim();
+        const folio = normalizarFolio(folioOriginal);
         const desde = campoDesde.value;
         const hasta = campoHasta.value;
         let mensaje = '';
 
-        if (folio !== '' && !/^(?:V-)?[0-9]{1,10}$/i.test(folio)) {
-            mensaje = 'El folio debe tener el formato V-0000.';
+        if (folioOriginal !== ''
+            && (!/^[0-9]+$/.test(folio) || !Number.isSafeInteger(Number(folio)) || Number(folio) <= 0)) {
+            mensaje = 'El folio debe ser un número entero mayor a 0.';
         } else if (desde === '' || hasta === '') {
             mensaje = 'Selecciona las fechas Desde y Hasta.';
         } else if (desde > hasta) {
@@ -41,6 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        campoFolio.value = folio;
         mensajeValidacion.textContent = '';
         mensajeValidacion.hidden = true;
         campoFolio.classList.remove('is-invalid');

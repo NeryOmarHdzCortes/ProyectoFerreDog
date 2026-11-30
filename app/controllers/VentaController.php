@@ -29,7 +29,7 @@ class VentaController {
         $metodosPago = $this->modeloVenta->listarMetodosPago();
         $siguienteFolio = $this->modeloVenta->obtenerSiguienteFolio();
 
-        $folioProvisional = 'V-' . str_pad((string) $siguienteFolio, 4, '0', STR_PAD_LEFT);
+        $folioProvisional = (string) $siguienteFolio;
         $fechaVenta = date('d/m/Y');
         $titulo = 'Registrar venta - Ferredog';
         $scriptExtra = 'ventas.js?v=' . filemtime(BASE_PATH . '/public/assets/js/ventas.js');
@@ -248,7 +248,7 @@ class VentaController {
             $existenciasActualizadas = $this->modeloVenta->listarExistenciasActualizadas($idVenta);
             $datosPago = $_SESSION['venta_pago'][$idVenta] ?? null;
             unset($_SESSION['venta_pago'][$idVenta]);
-            $folio = 'V-' . str_pad((string) $idVenta, 4, '0', STR_PAD_LEFT);
+            $folio = (string) $idVenta;
             $fechaVenta = (new DateTime($venta['Fecha']))->format('d/m/Y');
             $nombreVendedor = (string) ($_SESSION['Nombre'] ?? '');
             $titulo = 'Venta registrada - Ferredog';

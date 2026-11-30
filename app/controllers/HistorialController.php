@@ -27,21 +27,21 @@ class HistorialController {
         $errores = [];
         $fechaHastaPredeterminada = date('Y-m-d');
         $fechaDesdePredeterminada = date('Y-m-01');
-        $folio = $this->obtenerTexto($_GET['folio'] ?? '');
+        $folioRecibido = $this->obtenerTexto($_GET['folio'] ?? '');
+        $folio = $this->normalizarFolio($folioRecibido);
         $idVenta = null;
-        if ($folio !== '') {
-            if (preg_match('/^(?:V-)?([0-9]{1,10})$/i', $folio, $coincidencias) !== 1) {
-                $errores[] = 'El folio debe tener el formato V-0000.';
+        if ($folioRecibido !== '') {
+            if (!preg_match('/^[0-9]+$/', $folio)) {
+                $errores[] = 'El folio debe ser un número entero mayor a 0.';
                 $folio = '';
             } else {
-                $idVenta = filter_var(
-                    ltrim($coincidencias[1], '0') ?: '0',
-                    FILTER_VALIDATE_INT
-                );
+                $idVenta = filter_var($folio, FILTER_VALIDATE_INT);
                 if ($idVenta === false || $idVenta <= 0) {
-                    $errores[] = 'El folio debe ser un número mayor a 0.';
+                    $errores[] = 'El folio debe ser un número entero mayor a 0.';
                     $folio = '';
                     $idVenta = null;
+                } else {
+                    $folio = (string) $idVenta;
                 }
             }
         }
@@ -143,7 +143,7 @@ class HistorialController {
             }
 
             $detalles = $this->modeloVenta->listarDetallesTicket($idVenta);
-            $folio = 'V-' . str_pad((string) $idVenta, 4, '0', STR_PAD_LEFT);
+            $folio = (string) $idVenta;
             $fechaVenta = (new DateTime($venta['Fecha']))->format('d/m/Y');
             $titulo = 'Venta ' . $folio . ' - Ferredog';
             $claseCuerpo = 'pantalla-ticket pantalla-historial';
@@ -163,9 +163,14 @@ class HistorialController {
     }
 
     private function obtenerParametrosRegreso() {
-        $folio = $this->obtenerTexto($_GET['folio'] ?? '');
-        if ($folio !== '' && preg_match('/^(?:V-)?[0-9]{1,10}$/i', $folio) !== 1) {
-            $folio = '';
+        $folio = $this->normalizarFolio($this->obtenerTexto($_GET['folio'] ?? ''));
+        if ($folio !== '') {
+            $idVenta = preg_match('/^[0-9]+$/', $folio) === 1
+                ? filter_var($folio, FILTER_VALIDATE_INT)
+                : false;
+            $folio = $idVenta !== false && $idVenta > 0
+                ? (string) $idVenta
+                : '';
         }
         $desde = $this->validarFecha($this->obtenerTexto($_GET['desde'] ?? ''))
             ?? date('Y-m-01');
@@ -249,6 +254,10 @@ class HistorialController {
 
     private function obtenerTexto($valor) {
         return is_scalar($valor) ? trim((string) $valor) : '';
+    }
+
+    private function normalizarFolio($folio) {
+        return ltrim(preg_replace('/^V-?/i', '', $folio), '0');
     }
 
     private function obtenerEntero($valor) {
