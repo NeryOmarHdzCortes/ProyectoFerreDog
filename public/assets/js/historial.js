@@ -11,9 +11,51 @@ document.addEventListener('DOMContentLoaded', function () {
     const campoDesde = document.getElementById('filtroDesde');
     const campoHasta = document.getElementById('filtroHasta');
     const mensajeValidacion = document.getElementById('historialValidacion');
+    const mensajeRangoFechas = '⚠ La fecha Desde no puede ser mayor que la fecha Hasta.';
+    const mensajeFechaFutura = '⚠ Las fechas no pueden ser posteriores a hoy.';
 
     function normalizarFolio(valor) {
         return valor.trim().replace(/^V-?/i, '').replace(/^0+/, '');
+    }
+
+    function obtenerFechaHoy() {
+        const hoy = new Date();
+        return [
+            String(hoy.getFullYear()),
+            String(hoy.getMonth() + 1).padStart(2, '0'),
+            String(hoy.getDate()).padStart(2, '0')
+        ].join('-');
+    }
+
+    function obtenerMensajeFechas(desde, hasta) {
+        if (desde > obtenerFechaHoy() || hasta > obtenerFechaHoy()) {
+            return mensajeFechaFutura;
+        }
+        if (desde > hasta) {
+            return mensajeRangoFechas;
+        }
+        return '';
+    }
+
+    function actualizarAvisoFechas() {
+        const mensajeActual = mensajeValidacion.textContent;
+        if (mensajeActual !== mensajeRangoFechas && mensajeActual !== mensajeFechaFutura) {
+            return;
+        }
+        if (campoDesde.value === '' || campoHasta.value === '') {
+            return;
+        }
+
+        const mensajeFechas = obtenerMensajeFechas(campoDesde.value, campoHasta.value);
+        if (mensajeFechas !== '') {
+            mensajeValidacion.textContent = mensajeFechas;
+            return;
+        }
+
+        mensajeValidacion.textContent = '';
+        mensajeValidacion.hidden = true;
+        campoDesde.classList.remove('is-invalid');
+        campoHasta.classList.remove('is-invalid');
     }
 
     campoFolio.addEventListener('input', function () {
@@ -22,6 +64,9 @@ document.addEventListener('DOMContentLoaded', function () {
             campoFolio.value = folio;
         }
     });
+
+    campoDesde.addEventListener('input', actualizarAvisoFechas);
+    campoHasta.addEventListener('input', actualizarAvisoFechas);
 
     formulario.addEventListener('submit', function (evento) {
         const folioOriginal = campoFolio.value.trim();
@@ -35,8 +80,8 @@ document.addEventListener('DOMContentLoaded', function () {
             mensaje = 'El folio debe ser un número entero mayor a 0.';
         } else if (desde === '' || hasta === '') {
             mensaje = 'Selecciona las fechas Desde y Hasta.';
-        } else if (desde > hasta) {
-            mensaje = 'La fecha Desde no puede ser posterior a Hasta.';
+        } else {
+            mensaje = obtenerMensajeFechas(desde, hasta);
         }
 
         if (mensaje !== '') {

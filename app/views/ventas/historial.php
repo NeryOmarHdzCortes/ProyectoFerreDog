@@ -97,7 +97,7 @@ $finRango = min($pagina * 20, $totalVentas);
                     <a class="btn btn-outline-secondary" href="/ProyectoFerredog/public/index.php?c=historial&amp;a=index">Limpiar</a>
                 </div>
             </div>
-            <div class="invalid-feedback historial-validacion" id="historialValidacion" hidden></div>
+            <div class="alerta-error historial-validacion" id="historialValidacion" role="alert" hidden></div>
         </form>
     </section>
 
