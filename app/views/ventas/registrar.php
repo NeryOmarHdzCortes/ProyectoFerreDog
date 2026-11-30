@@ -51,7 +51,7 @@
                     </tbody>
                 </table>
             </div>
-            <div id="alertaVenta" class="alerta-error venta-alerta" role="alert" hidden></div>
+            <div id="alertaBusquedaVenta" class="alerta-error venta-alerta" role="alert" hidden></div>
             <p class="venta-nota">No se muestran productos inactivos ni sin precio.</p>
         </section>
 
@@ -112,7 +112,6 @@
                         id="pagoRecibidoVenta"
                         name="pago"
                         class="form-control"
-                        value="0.00"
                         inputmode="decimal"
                         data-solo-decimales
                     >
@@ -122,6 +121,8 @@
                     <output id="cambioVenta" class="form-control venta-cambio">$0.00</output>
                 </div>
             </div>
+
+            <div id="alertaPagoVenta" class="alerta-error venta-alerta" role="alert" hidden></div>
 
             <div class="venta-acciones">
                 <button type="submit" class="btn btn-success btn-venta-registrar" disabled>

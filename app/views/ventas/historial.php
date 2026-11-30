@@ -31,7 +31,8 @@ $finRango = min($pagina * 20, $totalVentas);
                         type="text"
                         id="filtroFolio"
                         name="folio"
-                        maxlength="12"
+                        data-solo-enteros
+                        maxlength="10"
                         inputmode="numeric"
                         placeholder="Ej. 135"
                         value="<?php echo htmlspecialchars($parametrosFiltros['folio'], ENT_QUOTES, 'UTF-8'); ?>"
@@ -131,7 +132,11 @@ $finRango = min($pagina * 20, $totalVentas);
                 <tbody>
                     <?php if (empty($ventas)): ?>
                         <tr>
-                            <td colspan="7" class="text-center">No se encontraron ventas con esos filtros.</td>
+                            <td colspan="7" class="text-center"><?php
+                                echo $idVenta !== null
+                                    ? 'No se encontró la venta con ese folio.'
+                                    : 'No se encontraron ventas con esos filtros.';
+                            ?></td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($ventas as $venta): ?>

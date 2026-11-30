@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const mensajeFechaFutura = '⚠ Las fechas no pueden ser posteriores a hoy.';
 
     function normalizarFolio(valor) {
-        return valor.trim().replace(/^V-?/i, '').replace(/^0+/, '');
+        return valor.replace(/^0+/, '');
     }
 
     function obtenerFechaHoy() {
@@ -58,13 +58,6 @@ document.addEventListener('DOMContentLoaded', function () {
         campoHasta.classList.remove('is-invalid');
     }
 
-    campoFolio.addEventListener('input', function () {
-        const folio = normalizarFolio(campoFolio.value);
-        if (/^[0-9]+$/.test(folio)) {
-            campoFolio.value = folio;
-        }
-    });
-
     campoDesde.addEventListener('input', actualizarAvisoFechas);
     campoHasta.addEventListener('input', actualizarAvisoFechas);
 
@@ -75,12 +68,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const hasta = campoHasta.value;
         let mensaje = '';
 
-        if (folioOriginal !== ''
-            && (!/^[0-9]+$/.test(folio) || !Number.isSafeInteger(Number(folio)) || Number(folio) <= 0)) {
-            mensaje = 'El folio debe ser un número entero mayor a 0.';
-        } else if (desde === '' || hasta === '') {
+        if (folioOriginal !== '' && !/^[0-9]+$/.test(folioOriginal)) {
+            mensaje = 'El folio debe contener solo números.';
+        } else if (folioOriginal !== '' && folio === '') {
+            mensaje = 'Escribe un folio mayor a 0';
+        } else if (folioOriginal !== ''
+            && (!Number.isSafeInteger(Number(folio)) || Number(folio) <= 0)) {
+            mensaje = 'El folio debe ser un número entero positivo válido.';
+        } else if (folioOriginal === '' && (desde === '' || hasta === '')) {
             mensaje = 'Selecciona las fechas Desde y Hasta.';
-        } else {
+        } else if (folioOriginal === '') {
             mensaje = obtenerMensajeFechas(desde, hasta);
         }
 
@@ -88,10 +85,10 @@ document.addEventListener('DOMContentLoaded', function () {
             evento.preventDefault();
             mensajeValidacion.textContent = mensaje;
             mensajeValidacion.hidden = false;
-            campoFolio.classList.toggle('is-invalid', mensaje.indexOf('folio') !== -1);
+            campoFolio.classList.toggle('is-invalid', folioOriginal !== '' || mensaje.indexOf('folio') !== -1);
             campoDesde.classList.toggle('is-invalid', mensaje.indexOf('fecha') !== -1);
             campoHasta.classList.toggle('is-invalid', mensaje.indexOf('fecha') !== -1);
-            if (mensaje.indexOf('folio') !== -1) {
+            if (folioOriginal !== '' || mensaje.indexOf('folio') !== -1) {
                 campoFolio.focus();
             } else {
                 campoDesde.focus();

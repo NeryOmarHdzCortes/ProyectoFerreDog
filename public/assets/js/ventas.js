@@ -6,8 +6,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const campoBusqueda = document.getElementById('busquedaProductoVenta');
     const resultados = document.getElementById('resultadosProductosVenta');
     const errorBusqueda = document.getElementById('busquedaProductoVenta-error');
-    const alertaVenta = document.getElementById('alertaVenta');
+    const alertaBusqueda = document.getElementById('alertaBusquedaVenta');
     const alertaCantidadTicket = document.getElementById('alertaCantidadTicketVenta');
+    const alertaPago = document.getElementById('alertaPagoVenta');
     const renglonesTicket = document.getElementById('renglonesTicketVenta');
     const salidaTotal = document.getElementById('totalVenta');
     const selectorMetodoPago = document.getElementById('metodoPagoVenta');
@@ -43,14 +44,19 @@ document.addEventListener('DOMContentLoaded', function () {
         campoBusqueda.setAttribute('aria-invalid', mensaje === '' ? 'false' : 'true');
     }
 
-    function mostrarAlertaVenta(mensaje) {
-        alertaVenta.textContent = mensaje;
-        alertaVenta.hidden = mensaje === '';
+    function mostrarAlertaBusqueda(mensaje) {
+        alertaBusqueda.textContent = mensaje;
+        alertaBusqueda.hidden = mensaje === '';
     }
 
     function mostrarAlertaCantidadTicket(mensaje) {
         alertaCantidadTicket.textContent = mensaje;
         alertaCantidadTicket.hidden = mensaje === '';
+    }
+
+    function mostrarAlertaPago(mensaje) {
+        alertaPago.textContent = mensaje;
+        alertaPago.hidden = mensaje === '';
     }
 
     function mostrarResultadosVacios(mensaje) {
@@ -71,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return total;
     }
 
-    function actualizarPago() {
+    function actualizarPago(mostrarInsuficienciaAlIntentarRegistrar) {
         const importeTotal = actualizarTotal();
         const metodo = selectorMetodoPago.selectedOptions[0]
             ? selectorMetodoPago.selectedOptions[0].textContent.trim().toLocaleLowerCase()
@@ -83,17 +89,25 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (ticket.length === 0) {
+            campoPago.value = '';
             botonRegistrar.disabled = true;
-            salidaCambio.textContent = formatoMoneda.format(0);
-            mostrarAlertaVenta('');
+            salidaCambio.textContent = '—';
+            mostrarAlertaPago('');
             return;
         }
 
         const pagoTexto = campoPago.value.trim();
-        if (!/^[0-9]+(?:\.[0-9]{1,2})?$/.test(pagoTexto)) {
+        if (pagoTexto === '' || !/^[0-9]+(?:\.[0-9]{1,2})?$/.test(pagoTexto)) {
             botonRegistrar.disabled = true;
             salidaCambio.textContent = '—';
-            mostrarAlertaVenta('Escribe el pago recibido.');
+            if (mostrarInsuficienciaAlIntentarRegistrar) {
+                mostrarAlertaPago(
+                    '⚠ Pago insuficiente: faltan ' + formatoMoneda.format(importeTotal)
+                        + '. No se puede registrar la venta.'
+                );
+            } else {
+                mostrarAlertaPago('');
+            }
             return;
         }
 
@@ -102,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const faltante = window.Reglas.faltaPorPagar(pago, importeTotal);
             botonRegistrar.disabled = true;
             salidaCambio.textContent = '—';
-            mostrarAlertaVenta(
+            mostrarAlertaPago(
                 '⚠ Pago insuficiente: faltan ' + formatoMoneda.format(faltante)
                     + '. No se puede registrar la venta.'
             );
@@ -113,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function () {
         salidaCambio.textContent = formatoMoneda.format(
             window.Reglas.cambio(pago, importeTotal)
         );
-        mostrarAlertaVenta('');
+        mostrarAlertaPago('');
     }
 
     function mostrarTicket() {
@@ -208,8 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    formularioBusqueda.addEventListener('submit', async function (evento) {
-        evento.preventDefault();
+    async function buscarProductos() {
         mostrarErrorBusqueda('');
         const busqueda = campoBusqueda.value.trim();
         if (busqueda === '') {
@@ -244,6 +257,18 @@ document.addEventListener('DOMContentLoaded', function () {
             mostrarErrorBusqueda(error.message);
             console.error('Error al buscar productos para la venta:', error);
         }
+    }
+
+    formularioBusqueda.addEventListener('submit', function (evento) {
+        evento.preventDefault();
+        buscarProductos();
+    });
+
+    campoBusqueda.addEventListener('keydown', function (evento) {
+        if (evento.key === 'Enter' && !evento.isComposing) {
+            evento.preventDefault();
+            buscarProductos();
+        }
     });
 
     resultados.addEventListener('click', function (evento) {
@@ -260,7 +285,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const textoCantidad = campoCantidad ? campoCantidad.value.trim() : '';
         if (!producto || !/^[0-9]+$/.test(textoCantidad)
             || !Number.isSafeInteger(Number(textoCantidad)) || Number(textoCantidad) <= 0) {
-            mostrarAlertaVenta('La cantidad debe ser mayor a 0');
+            mostrarAlertaBusqueda('La cantidad debe ser mayor a 0');
             if (campoCantidad) {
                 campoCantidad.focus();
             }
@@ -273,7 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const cantidadEnTicket = renglonExistente ? renglonExistente.cantidad : 0;
         const existencias = Number(producto.Existencias) || 0;
         if (!window.Reglas.puedeAgregar(Number(textoCantidad), cantidadEnTicket, existencias)) {
-            mostrarAlertaVenta(
+            mostrarAlertaBusqueda(
                 '⚠ Existencia insuficiente: solo hay ' + existencias
                     + ' piezas. El producto no se agregó.'
             );
@@ -294,7 +319,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
         mostrarErrorBusqueda('');
-        mostrarAlertaVenta('');
+        mostrarAlertaBusqueda('');
         mostrarAlertaCantidadTicket('');
         mostrarTicket();
     });
@@ -311,7 +336,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         if (indice !== -1) {
             ticket.splice(indice, 1);
-            mostrarAlertaVenta('');
+            mostrarAlertaBusqueda('');
             mostrarAlertaCantidadTicket('');
             mostrarTicket();
         }
@@ -330,16 +355,17 @@ document.addEventListener('DOMContentLoaded', function () {
         const cantidadTexto = campo.value.trim();
         if (!renglon || !/^[0-9]+$/.test(cantidadTexto)
             || !Number.isSafeInteger(Number(cantidadTexto)) || Number(cantidadTexto) <= 0) {
-            mostrarAlertaVenta('La cantidad debe ser mayor a 0');
+            mostrarAlertaBusqueda('La cantidad debe ser mayor a 0');
             mostrarTicket();
             return;
         }
         if (!window.Reglas.puedeAgregar(Number(cantidadTexto), 0, renglon.existencias)) {
             mostrarAlertaCantidadTicket(
                 '⚠ Existencia insuficiente: solo hay ' + renglon.existencias
-                    + ' piezas de ' + renglon.nombre + '.'
+                    + ' piezas de ' + renglon.nombre
+                    + '.'
             );
-            mostrarAlertaVenta(
+            mostrarAlertaBusqueda(
                 '⚠ Existencia insuficiente: solo hay ' + renglon.existencias
                     + ' piezas. El producto no se agregó.'
             );
@@ -347,17 +373,21 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
         renglon.cantidad = Number(cantidadTexto);
-        mostrarAlertaVenta('');
+        mostrarAlertaBusqueda('');
         mostrarAlertaCantidadTicket('');
         mostrarTicket();
     });
 
-    campoPago.addEventListener('input', actualizarPago);
-    selectorMetodoPago.addEventListener('change', actualizarPago);
+    campoPago.addEventListener('input', function () {
+        actualizarPago();
+    });
+    selectorMetodoPago.addEventListener('change', function () {
+        actualizarPago();
+    });
 
     formularioRegistro.addEventListener('submit', function (evento) {
         evento.preventDefault();
-        actualizarPago();
+        actualizarPago(true);
         if (ticket.length === 0 || botonRegistrar.disabled) {
             return;
         }
@@ -397,11 +427,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     botonConfirmarCancelar.addEventListener('click', function () {
         ticket.splice(0, ticket.length);
-        campoPago.value = '0.00';
+        campoPago.value = '';
         selectorMetodoPago.selectedIndex = 0;
         mostrarErrorBusqueda('');
-        mostrarAlertaVenta('');
+        mostrarAlertaBusqueda('');
         mostrarAlertaCantidadTicket('');
+        mostrarAlertaPago('');
         mostrarResultadosVacios('Busca un producto para ver resultados');
         productosEncontrados.clear();
         modalCancelar.hide();

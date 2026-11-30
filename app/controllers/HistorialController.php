@@ -27,36 +27,44 @@ class HistorialController {
         $errores = [];
         $fechaHastaPredeterminada = date('Y-m-d');
         $fechaDesdePredeterminada = date('Y-m-01');
-        $folioRecibido = $this->obtenerTexto($_GET['folio'] ?? '');
+        $folioRecibidoRaw = $_GET['folio'] ?? '';
+        $hayBusquedaFolio = array_key_exists('folio', $_GET) && $folioRecibidoRaw !== '';
+        $folioRecibido = is_scalar($folioRecibidoRaw) ? (string) $folioRecibidoRaw : '';
         $folio = $this->normalizarFolio($folioRecibido);
         $idVenta = null;
-        if ($folioRecibido !== '') {
-            if (!preg_match('/^[0-9]+$/', $folio)) {
-                $errores[] = 'El folio debe ser un número entero mayor a 0.';
+        if ($hayBusquedaFolio) {
+            if (!is_scalar($folioRecibidoRaw) || !ctype_digit($folioRecibido)) {
+                $errores[] = 'El folio debe contener solo números.';
                 $folio = '';
             } else {
-                $idVenta = filter_var($folio, FILTER_VALIDATE_INT);
-                if ($idVenta === false || $idVenta <= 0) {
-                    $errores[] = 'El folio debe ser un número entero mayor a 0.';
+                $folioSinCeros = ltrim($folioRecibido, '0');
+                if ($folioSinCeros === '') {
+                    $errores[] = 'Escribe un folio mayor a 0.';
                     $folio = '';
-                    $idVenta = null;
                 } else {
-                    $folio = (string) $idVenta;
+                    $idVenta = filter_var($folioSinCeros, FILTER_VALIDATE_INT);
+                    if ($idVenta === false || $idVenta <= 0) {
+                        $errores[] = 'El folio debe ser un número entero positivo válido.';
+                        $folio = '';
+                        $idVenta = null;
+                    } else {
+                        $folio = (string) $idVenta;
+                    }
                 }
             }
         }
 
         $desde = $this->validarFecha($this->obtenerTexto($_GET['desde'] ?? ''));
         $hasta = $this->validarFecha($this->obtenerTexto($_GET['hasta'] ?? ''));
-        if (array_key_exists('desde', $_GET) && $desde === null) {
+        if (!$hayBusquedaFolio && array_key_exists('desde', $_GET) && $desde === null) {
             $errores[] = 'La fecha Desde no es válida.';
         }
-        if (array_key_exists('hasta', $_GET) && $hasta === null) {
+        if (!$hayBusquedaFolio && array_key_exists('hasta', $_GET) && $hasta === null) {
             $errores[] = 'La fecha Hasta no es válida.';
         }
         $desde = $desde ?? $fechaDesdePredeterminada;
         $hasta = $hasta ?? $fechaHastaPredeterminada;
-        if ($desde > $hasta) {
+        if (!$hayBusquedaFolio && $desde > $hasta) {
             $errores[] = 'La fecha Desde no puede ser posterior a Hasta.';
             $desde = $fechaDesdePredeterminada;
             $hasta = $fechaHastaPredeterminada;
@@ -68,25 +76,29 @@ class HistorialController {
             $_GET['vendedor'] ?? 'Todos',
             array_column($vendedores, 'Id_Empleado')
         );
-        if ($idEmpleado === null) {
+        if (!$hayBusquedaFolio && $idEmpleado === null) {
             $errores[] = 'El vendedor seleccionado no es válido.';
         }
         $idMetodoPago = $this->validarOpcion(
             $_GET['metodo'] ?? 'Todos',
             array_column($metodosPago, 'Id_Metodo_Pago')
         );
-        if ($idMetodoPago === null) {
+        if (!$hayBusquedaFolio && $idMetodoPago === null) {
             $errores[] = 'El método de pago seleccionado no es válido.';
         }
 
-        $filtros = [
-            'idVenta' => $idVenta,
-            'desde' => $desde,
-            'hasta' => $hasta,
-            'idEmpleado' => $idEmpleado,
-            'idMetodoPago' => $idMetodoPago
-        ];
-        $totalVentas = $this->modeloVenta->contarVentasHistorial($filtros);
+        $filtros = $hayBusquedaFolio && $idVenta !== null
+            ? ['idVenta' => $idVenta]
+            : [
+                'desde' => $desde,
+                'hasta' => $hasta,
+                'idEmpleado' => $idEmpleado,
+                'idMetodoPago' => $idMetodoPago
+            ];
+        $folioInvalido = $hayBusquedaFolio && $idVenta === null;
+        $totalVentas = $folioInvalido
+            ? 0
+            : $this->modeloVenta->contarVentasHistorial($filtros);
         $totalPaginas = max(1, (int) ceil($totalVentas / self::VENTAS_POR_PAGINA));
         $pagina = $this->obtenerEntero($_GET['pagina'] ?? 1);
         if ($pagina === null || $pagina < 1) {
@@ -95,12 +107,16 @@ class HistorialController {
         }
         $pagina = min($pagina, $totalPaginas);
 
-        $ventas = $this->modeloVenta->listarVentasHistorial(
-            $filtros,
-            self::VENTAS_POR_PAGINA,
-            ($pagina - 1) * self::VENTAS_POR_PAGINA
-        );
-        $resumen = $this->modeloVenta->obtenerResumenHistorialVentas($filtros);
+        $ventas = $folioInvalido
+            ? []
+            : $this->modeloVenta->listarVentasHistorial(
+                $filtros,
+                self::VENTAS_POR_PAGINA,
+                ($pagina - 1) * self::VENTAS_POR_PAGINA
+            );
+        $resumen = $folioInvalido
+            ? ['TotalVendido' => 0, 'NumeroVentas' => 0]
+            : $this->modeloVenta->obtenerResumenHistorialVentas($filtros);
         $parametrosFiltros = [
             'folio' => $folio,
             'desde' => $desde,
@@ -257,7 +273,7 @@ class HistorialController {
     }
 
     private function normalizarFolio($folio) {
-        return ltrim(preg_replace('/^V-?/i', '', $folio), '0');
+        return ltrim($folio, '0');
     }
 
     private function obtenerEntero($valor) {
