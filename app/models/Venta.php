@@ -147,22 +147,6 @@ class Venta {
     }
 
     /**
-     * Cuenta y suma por separado las ventas canceladas de hoy del empleado.
-     */
-    public function obtenerResumenVentasCanceladasHoy($idEmpleado) {
-        $consulta = $this->pdo->prepare(
-            "SELECT COUNT(*) AS Ventas, COALESCE(SUM(Total), 0) AS Total
-             FROM ventas
-             WHERE Fecha = CURDATE()
-               AND Id_Empleado = ?
-               AND Estado = 'Cancelada'"
-        );
-        $consulta->execute([$idEmpleado]);
-
-        return $consulta->fetch();
-    }
-
-    /**
      * Lista vendedores con ventas para los filtros del historial.
      */
     public function listarVendedoresHistorial() {

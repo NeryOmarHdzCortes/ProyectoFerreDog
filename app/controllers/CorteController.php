@@ -116,9 +116,6 @@ class CorteController {
             $datosCorte['totalDia'] += (float) $resumen['Total'];
         }
 
-        $canceladas = $this->modeloVenta->obtenerResumenVentasCanceladasHoy((int) $idEmpleado);
-        $datosCorte['ventasCanceladas'] = (int) $canceladas['Ventas'];
-        $datosCorte['totalCanceladas'] = (float) $canceladas['Total'];
         $datosCorte['totalDia'] = round($datosCorte['totalDia'], 2);
         $datosCorte['efectivoEsperado'] = $datosCorte['resumenPorMetodo']['Efectivo']['total'];
 
@@ -134,8 +131,6 @@ class CorteController {
             ],
             'totalDia' => 0,
             'ventasDia' => 0,
-            'ventasCanceladas' => 0,
-            'totalCanceladas' => 0,
             'efectivoEsperado' => 0
         ];
     }

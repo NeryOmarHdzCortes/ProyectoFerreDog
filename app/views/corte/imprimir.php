@@ -25,10 +25,6 @@ $formatearImporte = static function ($importe) {
             <span>TOTAL (<?php echo (int) $ventasDia; ?>)</span>
             <strong><?php echo $formatearImporte($totalDia); ?></strong>
         </p>
-        <p>
-            <span>Canceladas (<?php echo (int) $ventasCanceladas; ?>)</span>
-            <strong><?php echo $formatearImporte($totalCanceladas); ?></strong>
-        </p>
         <hr>
         <p><span>Efectivo esperado</span><strong><?php echo $formatearImporte($efectivoEsperado); ?></strong></p>
         <p><span>Efectivo contado</span><strong><?php echo $formatearImporte($efectivoContado); ?></strong></p>

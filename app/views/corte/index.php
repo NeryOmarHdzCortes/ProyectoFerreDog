@@ -39,11 +39,6 @@ $formatearImporte = static function ($importe) {
         </div>
     <?php endif; ?>
 
-    <p class="corte-canceladas">
-        Ventas canceladas: <?php echo (int) $ventasCanceladas; ?> ·
-        <?php echo $formatearImporte($totalCanceladas); ?> (no suman al total)
-    </p>
-
     <section class="corte-calculo">
         <form
             id="formularioCorte"
@@ -81,11 +76,6 @@ $formatearImporte = static function ($importe) {
             </a>
         </div>
     </section>
-
-    <p class="corte-nota">
-        Diferencia = contado − esperado · Positiva: <strong>Sobrante</strong> ·
-        Negativa: <strong>Faltante</strong> · Cero: <strong>Cuadrado</strong>
-    </p>
     <?php endif; ?>
 </main>
 <script
