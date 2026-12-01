@@ -1,6 +1,6 @@
 # Pruebas integrales del Sprint 2
 
-Fecha de ejecución: 2026-10-26 20:34:09
+Fecha de ejecución: 2026-11-26 19:54:46
 
 | ID | Prueba | OK/FALLA | Detalle |
 |---|---|---|---|
@@ -19,11 +19,12 @@ Fecha de ejecución: 2026-10-26 20:34:09
 | P-16 | Guardar sin proveedor → "Elige un proveedor" y no se crea nada | OK | El POST fue rechazado y no insertó pedidos. |
 | P-17 | Sin productos → "Agrega al menos un producto" | OK | El POST fue rechazado y no insertó pedidos. |
 | P-18 | Cantidad 0 → "La cantidad debe ser mayor a 0" | OK | El POST fue rechazado y no insertó pedidos. |
-| P-19 | Costo 0 → "El costo debe ser mayor a 0" | OK | El POST fue rechazado y no insertó pedidos. |
+| P-19 | El servidor ignora un costo falso y usa Precio_Compra del catálogo | OK | El costo enviado (0.01) fue ignorado; se guardó el costo del catálogo ($5.00). |
+| P-20 | Un producto sin costo no se puede pedir | OK | El servidor rechazó el producto sin costo y no guardó el pedido. |
 | P-21 | Cantidad que supera Stock_Maximo → mensaje de la base y no se crea nada | OK | El trigger rechazó la cantidad y el pedido no quedó persistido. |
-| P-22 | Pedido válido: mensaje "Pedido #N registrado…", Estado Pendiente, total recalculado por el servidor (manda un total falso y comprueba que se ignora) y Nombre_Producto/Nombre_Proveedor llenos por los triggers | OK | Pedido #489: Pendiente, total $51.00; el total falso fue ignorado y los triggers copiaron nombres. |
+| P-22 | Pedido válido: mensaje "Pedido #N registrado…", Estado Pendiente, total recalculado por el servidor (manda un total falso y comprueba que se ignora) y Nombre_Producto/Nombre_Proveedor llenos por los triggers | OK | Pedido #438: Pendiente, total $35.00; los costos manipulados se ignoraron y se usó el catálogo. |
 | P-24 | correos.log tiene el correo del pedido con productos y total | OK | El tramo nuevo del log contiene el pedido, sus productos y el total recalculado. |
-| P-27 | Cancelar un pedido Por recibir → Cancelada y mensaje | OK | Pedido #490 cancelado por HTTP; el auxiliar mantiene una búsqueda múltiple. |
+| P-27 | Cancelar un pedido Por recibir → Cancelada y mensaje | OK | Pedido #439 cancelado por HTTP; el auxiliar mantiene una búsqueda múltiple. |
 | P-25 | correos.log tiene el correo de cancelación | OK | El log nuevo contiene el correo de cancelación del pedido. |
 | P-28 | Cancelar un pedido Recibido → "El pedido ya no está por recibir" y sigue Recibida | OK | El intento de cancelar un pedido recibido se rechazó y conservó Recibida. |
 | E-01 | El menú muestra Entradas | OK | El menú de Almacenista muestra Entradas. |
@@ -48,12 +49,12 @@ Fecha de ejecución: 2026-10-26 20:34:09
 | R-05 | Sin sesión, ?c=pedido&a=lista → manda al login | OK | La sesión anónima terminó en el formulario de login. |
 | A-01 | Agregar proveedor sin correo → "El correo es obligatorio" | OK | El formulario de alta rechazó el proveedor sin correo. |
 | A-02 | Editar proveedor borrando el correo → mismo mensaje | OK | El formulario de edición rechazó el correo vacío. |
-| T-01 | Ejecuta C:\xampp\php\php.exe tests\run.php e incluye el total de OK/FALLA | FALLA | La suite reportó fallas: 60 pruebas; 58 OK; 2 FALLA; 0 OMITIDA. Detalle: HU5-09       \| HU-5       \| Eliminar producto con historial y conservar los datos de venta: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'Codigo_Producto' in 'SELECT' \| FALLA / HU6-06       \| HU-6       \| Eliminar proveedor con compras y conservar sus datos en el historial: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'RFC_Proveedor' in 'SELECT' \| FALLA |
+| T-01 | Ejecuta C:\xampp\php\php.exe tests\run.php e incluye el total de OK/FALLA | OK | 64 pruebas; 64 OK; 0 FALLA; 0 OMITIDA. |
 
-44 de 45 pruebas OK
+46 de 46 pruebas OK
 
 Limpieza: OK
 
 ## Pruebas manuales pendientes
 
-P-03, P-14, P-15, P-20, P-23, P-26, E-04, E-09, E-10, E-13, E-14, E-15, E-16, E-17.
+P-03, P-14, P-15, P-23, P-26, E-04, E-09, E-10, E-13, E-14, E-15, E-16, E-17.
